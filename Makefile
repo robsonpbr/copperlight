@@ -19,10 +19,11 @@ XCODEBUILD = xcodebuild -quiet -project Copperlight.xcodeproj -scheme Copperligh
 # and the notarytool keychain profile used to notarize them. Set RELEASE_IDENTITY=- for an ad-hoc CI build.
 RELEASE_IDENTITY ?= Developer ID Application: WISE ACCORD - LDA (FB85N46R6B)
 NOTARY_PROFILE ?= copperlight-notary
-# Always this name: copperlight.app links to releases/latest/download/Copperlight.zip. The version lives in the tag.
+# Always these names: copperlight.app links to releases/latest/download/. The version lives in the tag.
 ZIP = build/Copperlight.zip
+DMG = build/Copperlight.dmg
 
-.PHONY: project build run install release test clean strings language translations
+.PHONY: project build run install release dmg test clean strings language translations
 
 # XcodeGen lists source files explicitly, so regenerate every time to pick up added/removed files.
 project:
@@ -74,6 +75,22 @@ ifneq ($(NOTARY_PROFILE),)
 endif
 endif
 	@shasum -a 256 $(ZIP)
+
+# Drag-to-Applications DMG built from the signed Release app, then signed, notarized, stapled and verified.
+dmg: CONFIG = Release
+dmg:
+	xcrun swift Tools/DMG.swift $(APP) $(DMG)
+ifneq ($(RELEASE_IDENTITY),-)
+	codesign --force --sign "$(RELEASE_IDENTITY)" --timestamp $(DMG)
+	codesign --verify --strict $(DMG)
+ifneq ($(NOTARY_PROFILE),)
+	xcrun notarytool submit $(DMG) --keychain-profile "$(NOTARY_PROFILE)" --wait
+	xcrun stapler staple $(DMG)
+	xcrun stapler validate $(DMG)
+	spctl -a -t open --context context:primary-signature -vv $(DMG)
+endif
+endif
+	@shasum -a 256 $(DMG)
 
 # In English, whatever this Mac's language: the tests check English text.
 test: project
