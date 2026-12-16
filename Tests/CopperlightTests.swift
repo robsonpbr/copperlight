@@ -6429,7 +6429,9 @@ private let coreAnswers = Duration.seconds(30)
         #expect(wholeSheet(isOn: { $0 != feature }).flatMap(\.lines).count < everything, "\(feature) has no line")
     }
     let none = wholeSheet(isOn: { _ in false })
-    #expect(!none.isEmpty && !none.flatMap(\.lines).contains { $0.fill == "weather" || $0.fill == ":left" || $0.fill == "sig" })
+    let noneFills = Set(none.flatMap(\.lines).compactMap(\.fill))
+    #expect(!none.isEmpty)
+    #expect(noneFills.isDisjoint(with: ["weather", ":left", "sig"]))
     #expect(!wholeSheet(isOn: { $0 != .mac }).flatMap(\.lines).contains { $0.fill == "screenshot" || $0.fill == "record" })
     #expect(none.allSatisfy { !$0.lines.isEmpty }, "a section with nothing in it")
 }
