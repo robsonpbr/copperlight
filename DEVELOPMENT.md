@@ -101,21 +101,21 @@ switch in System Settings still looks on, yet pasting stops working. Then turn i
 Starting a pomodoro, or the first notification (e.g. a shell command that failed), asks to allow
 notifications.
 
-No App Sandbox, on purpose (see SPEC.md). There's no entitlements file.
+No App Sandbox, on purpose (see SPEC.md). `Copperlight.entitlements` only lists the Hardened Runtime resource grants the app uses (Apple Events, camera, contacts, calendars, location, photos).
 
 
 ## Releasing
 
-Releases aren't notarized; they're signed with a self-signed certificate named "Copperlight". macOS keys an app's permissions to its certificate, so every release has to be
-signed with the same one, or everyone grants Accessibility again after updating. Never lose it.
+Releases are signed with a **Developer ID Application** certificate, hardened runtime enabled, notarized with Apple's `notarytool`, and stapled. macOS keys an app's permissions to its certificate, so keep the Developer ID certificate backed up (export it with its private key as a `.p12` into your password manager; never commit it).
 
-1. Once, if the keychain has no "Copperlight" certificate (`security find-identity -p codesigning`): Keychain
-   Access → Certificate Assistant → Create a Certificate…, named `Copperlight`, Identity Type Self-Signed Root,
-   Certificate Type Code Signing. Back it up: in Keychain Access, export it with its private key (My Certificates →
-   Copperlight → Export, a .p12 with a password) into your password manager. Never commit it: anyone with the key
-   can sign an app that macOS treats as Copperlight, permissions included.
+1. Once, install the team's **Developer ID Application** certificate in your login keychain (`security find-identity -v -p codesigning` should list it) and save a `notarytool` keychain profile with an app-specific password:
+   ```sh
+   xcrun notarytool store-credentials "copperlight-notary" \
+     --apple-id "YOUR_APPLE_ID" \
+     --team-id "YOUR_TEAM_ID"
+   ```
 2. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in project.yml.
-3. `make release`: `build/Copperlight.zip`, for Apple silicon and Intel, and its SHA-256.
+3. `make release`: builds universal (Apple silicon and Intel), signs with Developer ID + Hardened Runtime, notarizes, staples, verifies with `stapler validate` and `spctl -a -vv`, writes `build/Copperlight.zip` with the stapled ticket, and prints its SHA-256.
 4. Try the zip on a Mac that has never run Copperlight, then publish it:
    `gh release create v<version> build/Copperlight.zip --title "Copperlight <version>" --generate-notes`. Keep the
    name `Copperlight.zip`: copperlight.app's download buttons link to the latest release's file of that name.

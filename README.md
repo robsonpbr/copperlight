@@ -278,16 +278,13 @@ Requires macOS 15 or later, on Apple silicon or Intel.
 
 ### Download
 
-1. Download the zip from [Releases](https://github.com/robsonpbr/copperlight/releases), unzip it and move
+1. Download `Copperlight.zip` from [Releases](https://github.com/robsonpbr/copperlight/releases), unzip it and move
    Copperlight.app to Applications.
-2. Open it. The first time, macOS asks you to confirm it: click **Done**, then open System Settings → Privacy &
-   Security, scroll down to "Copperlight was blocked" and click **Open Anyway**. Only once.
+2. Open it.
 
-   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Copperlight.app`
-
-Every release is signed with the same self-signed certificate, so updates keep the permissions you gave it.
-Copperlight tells you when a new one is out: once a day it asks GitHub for the latest version number, and Settings ›
-Features turns that off.
+Every release is signed with Developer ID and notarized by Apple, so it opens without a Gatekeeper warning and updates
+keep the permissions you gave it. Copperlight tells you when a new one is out: once a day it asks GitHub for the
+latest version number, and Settings › Features turns that off.
 
 ### Build from source
 

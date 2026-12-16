@@ -64,7 +64,7 @@ Roughly in that order, then a few weeks of daily use with fixes only.
 
 ## Done
 
-- **v0.17:** `help`: every command there is on one sheet, as this Mac is set up. Search it, and Enter puts one in the
+- **v0.17:** signed and notarized by Apple, so it opens without "Open Anyway". `help`: every command there is on one sheet, as this Mac is set up. Search it, and Enter puts one in the
   launcher. Copperlight says when a new version is out, in the empty launcher and the menu bar, from a check once a
   day. Copy Diagnostics in Settings › About, for a bug report.
   Math, currency and units read and write numbers as your Mac does: `12,5 * 2` where it writes `1.234,56`. `$25 in eur`,
